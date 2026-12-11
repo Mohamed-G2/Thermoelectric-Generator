@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ThermoVolt · Virtual TEG Hardware Lab</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f172a'/%3E%3Cpath d='M18 3 8 18h7l-2 11 11-16h-7z' fill='%23fbbf24'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+<div id="viewport">
+<div id="stage">
+
+  <!-- ================= MINIMAL HEADER ================= -->
+  <header class="topbar">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 40 40" aria-hidden="true">
+        <defs>
+          <linearGradient id="lg-logo" x1="0" y1="1" x2="1" y2="0">
+            <stop offset="0" stop-color="#f97316" /><stop offset="1" stop-color="#22d3ee" />
+          </linearGradient>
+        </defs>
+        <rect x="1" y="1" width="38" height="38" rx="10" fill="#0f172a" stroke="url(#lg-logo)" stroke-width="2" />
+        <path d="M22.5 6 11 22h8l-2.5 12L29 17h-8.2z" fill="url(#lg-logo)" />
+      </svg>
+      <h1>Thermo<span>Volt</span></h1>
+      <span class="tag-pill">Virtual Hardware Lab</span>
+    </div>
+
+    <div class="top-actions">
+      <div id="thermalBadge" class="thermal-pill hidden">⚠ OVERHEAT</div>
+      <button id="btnReset" class="btn-reset" title="Reset (R)">↺ Reset</button>
+    </div>
+  </header>
+
+  <!-- ================= SPACIOUS 2-COLUMN WORKSPACE ================= -->
+  <main class="workspace">
+
+    <!-- ---------- LEFT PANEL: 4 CLEAN CONTROL GROUPS ---------- -->
+    <aside class="controls-panel">
+
+      <!-- 1. TEG Modules (1–20 Free Builder) -->
+      <section class="ctl-group">
+        <div class="group-title">TEG Modules</div>
+        <div class="stepper-row">
+          <button id="btnMinus" class="step-btn" aria-label="Remove module">−</button>
+          <div class="step-count">
+            <span id="nVal">2</span>
+            <small id="nLabel">Chips</small>
+          </div>
+          <button id="btnPlus" class="step-btn" aria-label="Add module">+</button>
+        </div>
+        <input type="range" id="rngN" class="rng cyan" min="1" max="20" step="1" value="2" />
+        <div class="toggle-2" id="segMod">
+          <button data-v="tec1" class="on">TEC1-12706</button>
+          <button data-v="sp1848">SP1848 TEG</button>
+        </div>
+      </section>
+
+      <!-- 2. Temperature -->
+      <section class="ctl-group">
+        <div class="group-title">Temperature</div>
+        <div class="slider-head">
+          <span>Hot Temp</span>
+          <strong class="hot-t"><span id="thVal">95</span>°C</strong>
+        </div>
+        <input type="range" id="rngTh" class="rng hot" min="25" max="150" step="1" value="95" />
+
+        <div class="slider-head mt">
+          <span>Cold Temp</span>
+          <strong class="cold-t"><span id="tcVal">25</span>°C</strong>
+        </div>
+        <input type="range" id="rngTc" class="rng cold" min="0" max="80" step="1" value="25" />
+
+        <button id="btnIce" class="btn-ice">
+          <span>🧊 + Add Ice</span>
+          <span class="ice-bar"><i id="iceFill"></i></span>
+        </button>
+      </section>
+
+      <!-- 3. Power Path -->
+      <section class="ctl-group">
+        <div class="group-title">Power Path</div>
+        <div class="toggle-2" id="segPath">
+          <button data-v="direct" class="on">Direct from TEG</button>
+          <button data-v="boost">MT3608 Boost</button>
+        </div>
+        <div id="boostTargetWrap" class="boost-target hidden">
+          <div class="slider-head">
+            <span>Target V<sub>out</sub></span>
+            <strong class="cyan-t"><span id="vtVal">5.0</span> V</strong>
+          </div>
+          <input type="range" id="rngVt" class="rng cyan" min="2" max="12" step="0.1" value="5.0" />
+        </div>
+      </section>
+
+      <!-- 4. Load (ONLY TWO) -->
+      <section class="ctl-group load-group">
+        <div class="group-title">Load</div>
+        <div class="load-toggle" id="segLoad">
+          <button data-v="motor" class="on">
+            <span class="ld-icon">⚙</span>
+            <span>DC Motor</span>
+          </button>
+          <button data-v="phone">
+            <span class="ld-icon">📱</span>
+            <span>Smartphone <small>5V / 500mA</small></span>
+          </button>
+        </div>
+      </section>
+
+    </aside>
+
+    <!-- ---------- RIGHT PANEL: 4 KPI CARDS + BIG CIRCUIT + VERDICT ---------- -->
+    <section class="stage-panel">
+
+      <!-- Top Strip: ONLY 4 Big KPI Cards -->
+      <div class="kpi-strip">
+        <div class="kpi-card">
+          <span class="kpi-lbl">ΔT</span>
+          <strong class="kpi-num c-hot" id="kpiDT">70 °C</strong>
+        </div>
+
+        <div class="kpi-card" id="kpiCardVin">
+          <span class="kpi-lbl">Input V<sub>in</sub></span>
+          <strong class="kpi-num c-vin" id="kpiVin">2.76 V</strong>
+        </div>
+
+        <div class="kpi-card" id="kpiCardVout">
+          <span class="kpi-lbl">Output V<sub>out</sub> &amp; Power</span>
+          <strong class="kpi-num c-vout"><span id="kpiVout">2.76 V</span> <small id="kpiPout">· 84 mW</small></strong>
+        </div>
+
+        <div class="kpi-card kpi-status" id="kpiCardStatus">
+          <span class="kpi-lbl">Status</span>
+          <div class="status-pill" id="kpiStatus">MOTOR SPINNING</div>
+        </div>
+      </div>
+
+      <!-- Main Visual Area: Large Centered Hardware SVG -->
+      <div class="circuit-stage">
+        <svg id="circuit" viewBox="0 0 1100 580" preserveAspectRatio="xMidYMid meet"></svg>
+      </div>
+
+      <!-- Single Clean 1-Line Verdict Bar -->
+      <div class="verdict-bar" id="verdictBar">
+        <span class="verdict-dot" id="verdictDot"></span>
+        <p id="verdictText">2× TEC1 wired Direct spins the DC motor smoothly without boost losses or 2.0V UVLO lockout.</p>
+      </div>
+
+      <!-- Subtle Expandable Drawer Trigger (keeps 100vh zero-scroll fit when collapsed) -->
+      <div class="more-trigger-row">
+        <button id="btnToggleMore" class="btn-show-more" aria-expanded="false" aria-controls="moreDrawer">
+          Show More • Charts &amp; Telemetry ▼
+        </button>
+      </div>
+
+    </section>
+
+  </main>
+
+</div>
+</div>
+
+<!-- ================= EXPANDABLE ADVANCED TELEMETRY DRAWER ================= -->
+<section id="moreDrawer" class="more-drawer" aria-hidden="true">
+  <div class="drawer-inner">
+
+    <!-- Left (~65%): Live 30s Telemetry Chart -->
+    <div class="drawer-card chart-panel">
+      <div class="drawer-head">
+        <div class="dh-left">
+          <span class="drawer-title">Live 30s Telemetry Chart</span>
+          <span id="chartFrozenTag" class="frozen-pill hidden">FROZEN</span>
+        </div>
+        <div class="chart-legend">
+          <span class="lg-item vin"><i></i>V<sub>in</sub> <b id="lgVinVal">2.76 V</b></span>
+          <span class="lg-item vout"><i></i>V<sub>out</sub> <b id="lgVoutVal">2.76 V</b></span>
+          <span class="lg-item uvlo" id="lgUvloItem"><i></i>2.0V UVLO</span>
+        </div>
+        <button id="btnPauseChart" class="btn-pause-chart" title="Freeze chart waveform for judges">❚❚ Pause Chart</button>
+      </div>
+      <div class="chart-canvas-wrap">
+        <canvas id="telemetryChart"></canvas>
+      </div>
+    </div>
+
+    <!-- Right (~35%): Engineering Details Card -->
+    <div class="drawer-card details-panel">
+      <div class="drawer-head">
+        <span class="drawer-title">Engineering Details</span>
+        <span class="topo-badge" id="detTopo">2S1P</span>
+      </div>
+
+      <div class="details-grid">
+        <div class="det-row">
+          <span>Wiring Topology</span>
+          <strong id="detWiring">2S1P (Auto Balanced)</strong>
+        </div>
+        <div class="det-row">
+          <span>Open-Circuit Voltage (V<sub>oc</sub>)</span>
+          <strong id="detVoc">2.94 V</strong>
+        </div>
+        <div class="det-row">
+          <span>Internal Resistance (R<sub>int</sub>)</span>
+          <strong id="detRint">6.00 Ω</strong>
+        </div>
+        <div class="det-row">
+          <span>Input Current (I<sub>in</sub>)</span>
+          <strong id="detIin">32.5 mA</strong>
+        </div>
+        <div class="det-row">
+          <span>Load Current (I<sub>load</sub>)</span>
+          <strong id="detIload">32.5 mA</strong>
+        </div>
+        <div class="det-row">
+          <span>Max Array Power (P<sub>max</sub>)</span>
+          <strong id="detPmax">360 mW</strong>
+        </div>
+        <div class="det-row">
+          <span>Path Efficiency (η)</span>
+          <strong id="detEta">99% (Direct)</strong>
+        </div>
+      </div>
+
+      <div class="cap-ctl">
+        <span class="cap-ctl-lbl">Output Cap</span>
+        <div class="toggle-2 cap-toggle" id="segCap">
+          <button data-v="22u">22 µF (Stock)</button>
+          <button data-v="4700u" class="on">4700 µF (Burst)</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<script src="js/physics.js"></script>
+<script src="js/circuit.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
