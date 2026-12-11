@@ -3,9 +3,8 @@
    Solid-State Thermoelectric Generator (TEG) & Interactive Virtual Hardware Lab
 ================================================================================
 
-Event:        AXIS Projects Exhibition
 Institution:  Faculty of Artificial Intelligence, Horus University
-Team Lead:    Mohamed Ahmed Esmaeil Gabr
+Team Lead:    Mohamed Ahmed Ismail Gabr
 Team Members: Abdolrahman AboBaraka, Kareem Sameh
 Live Demo:    https://thermo-volt.vercel.app
 
