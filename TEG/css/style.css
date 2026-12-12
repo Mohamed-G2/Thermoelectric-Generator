@@ -759,3 +759,384 @@ sub { font-size: 0.72em; vertical-align: -0.15em; line-height: 0; }
   height: 38px;
   font-size: 13.5px;
 }
+
+/* =====================================================================
+   MOBILE & TABLET RESPONSIVENESS (<= 900px & <= 480px)
+   Desktop (> 900px) above remains 100% untouched.
+   ===================================================================== */
+@media (max-width: 900px) {
+  html,
+  body,
+  html.drawer-open,
+  html.drawer-open body {
+    width: 100%;
+    max-width: 100%;
+    height: auto !important;
+    min-height: 100dvh;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    touch-action: pan-y;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  #viewport {
+    height: auto;
+    min-height: 0;
+    overflow: visible;
+    display: block;
+  }
+
+  #stage {
+    width: 100%;
+    max-width: 680px;
+    height: auto;
+    margin: 0 auto;
+    padding: 14px 14px 18px;
+    gap: 14px;
+    transform: none !important;
+  }
+
+  /* 1. Compact Header */
+  .topbar {
+    height: auto;
+    min-height: 44px;
+    gap: 10px;
+  }
+  .brand {
+    gap: 10px;
+    min-width: 0;
+  }
+  .logo {
+    width: 34px;
+    height: 34px;
+  }
+  .brand h1 {
+    font-size: 22px;
+  }
+  .tag-pill {
+    font-size: 11.5px;
+    padding: 4px 10px;
+    white-space: nowrap;
+  }
+  .top-actions {
+    gap: 8px;
+    flex: none;
+  }
+  .thermal-pill {
+    height: 34px;
+    padding: 0 10px;
+    font-size: 11.5px;
+  }
+  .btn-reset {
+    min-height: 40px;
+    height: 40px;
+    padding: 0 14px;
+    font-size: 13.5px;
+  }
+
+  /* Visual-First Single-Column Flow using CSS order */
+  .workspace {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .stage-panel {
+    display: contents;
+  }
+
+  /* 2. KPI Strip (2×2 Grid) */
+  .kpi-strip {
+    order: 1;
+    height: auto;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .kpi-card {
+    padding: 12px 14px;
+    border-radius: 14px;
+    gap: 6px;
+  }
+  .kpi-lbl {
+    font-size: 12.5px;
+  }
+  .kpi-num {
+    font-size: 22px;
+    line-height: 1.15;
+    letter-spacing: -0.3px;
+    white-space: normal;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 5px;
+    row-gap: 2px;
+  }
+  .kpi-num small {
+    font-size: 15px;
+  }
+  .status-pill {
+    height: 36px;
+    padding: 0 10px;
+    border-radius: 9px;
+    font-size: 13px;
+    letter-spacing: 0.2px;
+  }
+
+  /* 3. Live Circuit SVG Stage (Full Width, Right Below KPIs) */
+  .circuit-stage {
+    order: 2;
+    flex: none;
+    width: 100%;
+    padding: 10px 8px;
+    border-radius: 16px;
+  }
+  #circuit {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1100 / 580;
+  }
+
+  /* 4. Verdict Banner (Clean Multi-Line Wrapping) */
+  .verdict-bar {
+    order: 3;
+    height: auto;
+    min-height: 48px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    align-items: flex-start;
+    gap: 11px;
+  }
+  .verdict-dot {
+    margin-top: 5px;
+  }
+  .verdict-bar p {
+    font-size: 14px;
+    line-height: 1.45;
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+  }
+
+  /* 5. Controls Panel (Touch-Friendly >= 44px Targets) */
+  .controls-panel {
+    order: 4;
+    padding: 16px;
+    border-radius: 16px;
+    gap: 14px;
+  }
+  .ctl-group {
+    gap: 10px;
+  }
+  .ctl-group + .ctl-group {
+    padding-top: 14px;
+  }
+  .step-btn {
+    width: 52px;
+    height: 48px;
+    min-height: 48px;
+  }
+  .step-count span {
+    font-size: 32px;
+  }
+  .toggle-2 button {
+    min-height: 44px;
+    height: 44px;
+    font-size: 14px;
+    padding: 0 8px;
+  }
+  .btn-ice {
+    min-height: 46px;
+    height: 46px;
+    font-size: 14.5px;
+  }
+  .load-toggle {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .load-toggle button {
+    min-height: 64px;
+    height: auto;
+    padding: 10px 12px;
+    border-radius: 13px;
+    font-size: 14.5px;
+    gap: 9px;
+  }
+
+  /* Enlarged Range Slider Thumbs for Finger Dragging */
+  .rng {
+    height: 34px;
+    touch-action: pan-y;
+  }
+  .rng::-webkit-slider-runnable-track {
+    height: 10px;
+  }
+  .rng::-moz-range-track {
+    height: 10px;
+  }
+  .rng::-webkit-slider-thumb {
+    width: 28px;
+    height: 28px;
+    margin-top: -9px;
+  }
+  .rng::-moz-range-thumb {
+    width: 20px;
+    height: 20px;
+  }
+
+  /* 6. "Show More" Trigger & 1-Column Telemetry Drawer */
+  .more-trigger-row {
+    order: 5;
+    margin-top: 2px;
+  }
+  .btn-show-more {
+    width: 100%;
+    min-height: 44px;
+    height: 44px;
+    font-size: 13.5px;
+  }
+
+  .more-drawer {
+    padding: 0 14px 28px;
+  }
+  .drawer-inner {
+    width: 100%;
+    max-width: 652px;
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  .drawer-card {
+    padding: 16px;
+    border-radius: 16px;
+    gap: 12px;
+  }
+  .drawer-head {
+    gap: 8px 10px;
+  }
+  .dh-left {
+    flex: 1;
+    min-width: 0;
+  }
+  .drawer-title {
+    font-size: 13px;
+  }
+  .chart-legend {
+    order: 3;
+    width: 100%;
+    margin-left: 0;
+    flex-wrap: wrap;
+    gap: 12px 16px;
+    font-size: 12.5px;
+  }
+  .lg-item b {
+    font-size: 13px;
+    min-width: 0;
+  }
+  .btn-pause-chart {
+    min-height: 40px;
+    height: 40px;
+    padding: 0 12px;
+  }
+  .chart-canvas-wrap {
+    min-height: 220px;
+    height: 220px;
+  }
+  .det-row {
+    padding: 10px 12px;
+    font-size: 13.5px;
+    gap: 10px;
+  }
+  .det-row strong {
+    font-size: 14px;
+    text-align: right;
+  }
+  .cap-toggle button {
+    min-height: 44px;
+    height: 44px;
+    font-size: 13px;
+  }
+}
+
+/* Small Smartphone Polish (360px–480px Portrait) */
+@media (max-width: 480px) {
+  #stage {
+    padding: 12px 12px 16px;
+    gap: 12px;
+  }
+  .tag-pill {
+    display: none;
+  }
+  .brand h1 {
+    font-size: 21px;
+  }
+  .workspace {
+    gap: 12px;
+  }
+  .kpi-strip {
+    gap: 8px;
+  }
+  .kpi-card {
+    padding: 10px 12px;
+  }
+  .kpi-lbl {
+    font-size: 12px;
+  }
+  .kpi-num {
+    font-size: 19.5px;
+  }
+  .kpi-num small {
+    font-size: 13.5px;
+  }
+  .status-pill {
+    height: 32px;
+    padding: 0 6px;
+    font-size: 11.5px;
+    letter-spacing: 0;
+  }
+  .circuit-stage {
+    padding: 8px 6px;
+  }
+  .verdict-bar {
+    padding: 10px 12px;
+  }
+  .verdict-bar p {
+    font-size: 13.5px;
+  }
+  .controls-panel {
+    padding: 14px;
+    gap: 12px;
+  }
+  .toggle-2 button {
+    font-size: 13px;
+    padding: 0 6px;
+  }
+  .load-toggle {
+    gap: 8px;
+  }
+  .load-toggle button {
+    padding: 9px 10px;
+    font-size: 13.5px;
+    gap: 7px;
+    min-height: 60px;
+  }
+  .load-toggle .ld-icon {
+    font-size: 20px;
+  }
+  .load-toggle small {
+    font-size: 11.5px;
+  }
+  .more-drawer {
+    padding: 0 12px 24px;
+  }
+  .drawer-card {
+    padding: 14px;
+  }
+  .det-row {
+    padding: 9px 10px;
+    font-size: 12.5px;
+  }
+  .det-row strong {
+    font-size: 13px;
+  }
+  .cap-toggle button {
+    font-size: 12.5px;
+  }
+}

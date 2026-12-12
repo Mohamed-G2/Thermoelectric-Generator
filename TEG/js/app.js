@@ -14,15 +14,26 @@
   const $ = (id) => document.getElementById(id);
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
-  // ---------------- Uniform 1600×900 Auto-Scale (Zero Scroll Default) ----------------
+  // ---------------- Uniform 1600×900 Auto-Scale (Desktop > 900px Only) ----------------
   const viewport = $('viewport');
   const stage = $('stage');
+  const isMobileViewport = () => window.innerWidth <= 900;
+  let drawerOpen = false;
+  let chart = null;
+
   function fitStage() {
+    if (isMobileViewport()) {
+      stage.style.transform = 'none';
+      document.documentElement.style.setProperty('--stage-scale', '1');
+      if (drawerOpen && chart) chart.render(sim);
+      return;
+    }
     const vw = viewport.clientWidth || window.innerWidth;
     const vh = viewport.clientHeight || window.innerHeight;
     const s = Math.min(vw / 1600, vh / 900);
     stage.style.transform = `scale(${s.toFixed(5)})`;
     document.documentElement.style.setProperty('--stage-scale', s.toFixed(5));
+    if (drawerOpen && chart) chart.render(sim);
   }
   window.addEventListener('resize', fitStage);
   fitStage();
@@ -41,7 +52,7 @@
   });
 
   const circuit = root.ThermoCircuit.create($('circuit'));
-  const chart = root.ThermoCharts.createChart($('telemetryChart'));
+  chart = root.ThermoCharts.createChart($('telemetryChart'));
 
   // ---------------- DOM References ----------------
   const elThermalBadge = $('thermalBadge');
@@ -103,7 +114,6 @@
   const elDetEta = $('detEta');
   const segCap = $('segCap');
 
-  let drawerOpen = false;
   let collapseTimer = null;
 
   // ---------------- "Show More" Expand / Collapse Behavior ----------------
@@ -115,7 +125,9 @@
     drawerOpen = open;
 
     if (open) {
-      document.documentElement.classList.add('drawer-open');
+      if (!isMobileViewport()) {
+        document.documentElement.classList.add('drawer-open');
+      }
       elMoreDrawer.classList.add('open');
       elMoreDrawer.setAttribute('aria-hidden', 'false');
       btnToggleMore.classList.add('open');
@@ -125,11 +137,12 @@
       updateDrawerReadouts();
       chart.render(sim);
 
+      const scrollBlock = isMobileViewport() ? 'start' : 'end';
       if (instant) {
-        elMoreDrawer.scrollIntoView({ behavior: 'auto', block: 'end' });
+        elMoreDrawer.scrollIntoView({ behavior: 'auto', block: scrollBlock });
       } else {
         requestAnimationFrame(() => {
-          elMoreDrawer.scrollIntoView({ behavior: 'smooth', block: 'end' });
+          elMoreDrawer.scrollIntoView({ behavior: 'smooth', block: scrollBlock });
         });
       }
     } else {
@@ -140,12 +153,16 @@
       const finishCollapse = () => {
         elMoreDrawer.classList.remove('open');
         elMoreDrawer.setAttribute('aria-hidden', 'true');
-        document.documentElement.classList.remove('drawer-open');
-        window.scrollTo(0, 0);
+        if (!isMobileViewport()) {
+          document.documentElement.classList.remove('drawer-open');
+          window.scrollTo(0, 0);
+        }
         fitStage();
       };
 
-      if (instant || window.scrollY <= 4) {
+      if (isMobileViewport()) {
+        finishCollapse();
+      } else if (instant || window.scrollY <= 4) {
         finishCollapse();
       } else {
         window.scrollTo({ top: 0, behavior: 'smooth' });
